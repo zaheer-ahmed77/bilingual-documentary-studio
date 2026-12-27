@@ -1,0 +1,25 @@
+name: tests
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install ffmpeg + numpy
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          pip install numpy
+      - name: Unit tests
+        run: python3 -m unittest discover -s tests -v
+      - name: Script --help smoke checks
+        run: |
+          cd skills/bilingual-documentary-studio/scripts
+          for s in studio.py search.py brief.py probe_reference.py timing_grid.py synth_music.py assemble.py qc_video.py manifest.py; do
+            echo "== $s"; python3 $s --help > /dev/null
+          done
+          python3 studio.py grid --lines 110 --seconds-per-line 5.8
+          python3 studio.py search "ancient survival night" --top 2
+          python3 studio.py brief "lost city of the Indus" > /tmp/BRIEF.md && head -20 /tmp/BRIEF.md
